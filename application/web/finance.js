@@ -428,7 +428,8 @@ function renderSuggestions() {
   const d = state.data;
   const late = d.risks.capital_first_half.change !== null && d.risks.capital_first_half.change < -25;
   const largest = CONTROLLABLE.reduce((a, b) => d.years['2025'][b] > d.years['2025'][a] ? b : a);
-  const options = ['What drove the change?', 'What\'s in ' + typeName(largest).toLowerCase() + '?',
+  const options = ['Get me ready for the budget meeting', 'What drove the change?',
+    'What\'s in ' + typeName(largest).toLowerCase() + '?',
     late ? 'Is capital spending behind last year?' : 'Which vendors do we depend on?',
     'If I have to cut 10%, where does it come from?'];
   $('suggest').replaceChildren(...options.map(text => el('button', {type: 'button', class: 'chip', onclick: () => ask(text)}, text)));

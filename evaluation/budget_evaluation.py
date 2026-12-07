@@ -46,6 +46,39 @@ ROUTING = [
     ("Walk me through how next year's numbers are built", "forecast_method", {}, None),
 ]
 
+# Multi-step requests: (question, requirements). Each requirement is a set of acceptable tools, and the plan must
+# contain one tool from every set (in any order: the questions are independent).
+OVERVIEW = {"explain_change", "summary"}
+MULTI = [
+    ("Get me ready for the FY2027 budget meeting", [OVERVIEW, {"risks"}, {"timing"}]),
+    ("Why did fuel drop, and is capital spending behind last year?", [{"explain_change"}, {"timing"}]),
+    ("Which vendors do we depend on most, and where would a 10% cut come from?", [{"risks"}, {"cut_target"}]),
+    ("What's in capital outlay? Show the largest capital lines in FY25", [{"category_contents"}, {"show_lines"}]),
+    ("Brief me on this department, then preview fuel +8% for FY2027", [OVERVIEW, {"scenario"}]),
+]
+
+
+def covers(requirements, got):
+    return all(requirement & set(got) for requirement in requirements)
+
+
+def multi_step_checks():
+    results = []
+    for question, expected in MULTI:
+        try:
+            before = len(f.summary(DEPT, False)["plan"]["versions"])
+            response = f.answer(DEPT, False, question)
+            after = len(f.summary(DEPT, False)["plan"]["versions"])
+            got = [step["intent"] for step in response.get("steps", [])]
+            passed = (response["intent"] == "multi_step" and covers(expected, got) and len(got) <= f.MAX_STEPS
+                      and "save_plan" not in got and before == after)
+            results.append({"check": "Plans and runs several tools", "question": question, "passed": passed,
+                            "expected": [sorted(r) for r in expected], "got": got, "router": response["router"], "reply": response["reply"]})
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            results.append({"check": "Plans and runs several tools", "question": question, "passed": False,
+                            "error": str(error)})
+    return results
+
 
 def routing_checks():
     results = []
@@ -181,9 +214,11 @@ def main():
         parser.error("Configure OPENAI_API_KEY or PARLEY_API_KEY in your terminal for the live evaluation.")
     figures = figure_checks()
     routing = routing_checks()
+    multi = multi_step_checks()
     report = {
         "mode": args.mode,
         "routing": {"passed": sum(r["passed"] for r in routing), "total": len(routing), "checks": routing},
+        "multi_step": {"passed": sum(r["passed"] for r in multi), "total": len(multi), "checks": multi},
         "figures": {"passed": sum(r["passed"] for r in figures), "total": len(figures), "checks": figures},
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))

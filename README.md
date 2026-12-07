@@ -7,12 +7,12 @@ An agentic AI tool for the **Purchasing Manager at the City of San Diego**: it e
 ## Architecture
 
 ```
-question ─► LLM router ─► structured request ─► Python tool ─► preview ─► manager saves or discards
-            (or offline     {intent, target,      (computes from    (nothing is written
-             rules)          stated values}        order lines)      without confirmation)
+question ─► LLM planner ─► structured plan ─► Python tools ─► preview ─► manager saves or discards
+            (or offline     {1–4 steps, targets,  (run in order,    (nothing is written
+             rules)          stated values}        from order lines) without confirmation)
 ```
 
-- **The model only routes.** One OpenAI Responses API call per question returns JSON validated against a schema: the tool (`intent`) and the values the user stated, such as a growth or cut percentage. It never returns a number to show. Budget tab: 11 tools (explain a change, category contents, list lines, vendor risk, timing, forecast method, scenario, cut target, save plan, data checks, summary). Item planner: 7.
+- **The model plans; it never computes.** An OpenAI Responses API call returns JSON validated against a schema: one tool, or a plan of up to four tools for a request like "Get me ready for the budget meeting", plus the values the user stated (growth, cut or deferral percentages). Messages with several questions are split in code and each is routed, so none is dropped. Saving is never part of a plan. Budget tab: 11 tools (explain a change, category contents, list lines, vendor risk, timing, forecast method, scenario, cut target, save plan, data checks, summary). Item planner: 7.
 - **Python computes everything** from the order lines: category mapping (UNSPSC code → six budget categories), year-over-year drivers, relabel and missing-department checks, vendor concentration and the plan formula.
 - **Changes are previews.** A scenario or demand change is shown with its effect; only an explicit confirmation saves a new plan version.
 - **Fallback.** Without an API key, keyword rules produce the same structured request. On the Budget tab they also take over when a model call fails; the Item planner reports the error instead.
@@ -41,7 +41,7 @@ Open http://127.0.0.1:8765. A Parley key (`sk-parley-…`) routes through `parle
 
 ## Usage
 
-Budget tab, Fleet Op & Energy: read the fuel relabel check, click a row under *What changed*, ask "Plan for fuel +8% and defer 20% of capital", then save and download the memo. The [usage guide](docs/usage-guide.pdf) covers all three tabs.
+Budget tab, Fleet Op & Energy: click "Get me ready for the budget meeting", click a row under *What changed*, ask "Plan for fuel +8% and defer 20% of capital", then save and download the memo. The Item planner then acts on what the budget surfaces, one item at a time: forecast demand, compare quotes, preview a change. The [usage guide](docs/usage-guide.pdf) covers all three tabs.
 
 ## Evaluation
 
@@ -52,7 +52,8 @@ PYTHONPATH=application python3 -B evaluation/procurement_evaluation.py --mode of
 
 | Check | Offline rules | GPT via Parley |
 |---|---:|---:|
-| Budget routing, 20 questions | 17 / 20 | 19 / 20 |
+| Budget routing, 20 questions | 17 / 20 | 20 / 20 |
+| Budget multi-step plans, 5 requests | 4 / 5 | 4 / 5 |
 | Budget figures recomputed from order lines | 11 / 11 | 11 / 11 |
 | Item planner, multi-turn | 30 / 30 | 17 / 17, 16 / 17 |
 
@@ -62,7 +63,7 @@ Failure modes, transcripts and the forecast backtest are in [evaluation/README.m
 
 - Purchase orders are commitments, not payments; staff costs are not included.
 - The forecast method did not beat a recent-orders benchmark in the 2025 backtest.
-- The offline rules miss paraphrases; the model is occasionally inconsistent on vague questions.
+- The offline rules miss paraphrases and cannot combine a scenario with other tools; the model's multi-step plans can skip a step.
 - Vendor names are withheld in the source data, so vendor risk is by share only.
 
 ## Documents
