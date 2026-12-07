@@ -1,0 +1,596 @@
+{
+  "mode": "offline",
+  "passed": 30,
+  "total": 30,
+  "checks": [
+    {
+      "check": "Forecast uses the selected paper and quarter",
+      "prompt": "Forecast Library Staples Recycled Copy Paper (KAR) for the first quarter of 2026.",
+      "passed": true,
+      "response": {
+        "reply": "Staples Recycled Copy Paper, 8.5\" x 11\": forecast 3 KAR for Q1 2026 (January–March). 2025 test MAE: 1.50 KAR.",
+        "action": "forecast",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "forecast": {
+          "quantity": 3.0,
+          "horizon": 3,
+          "start": "2026-01"
+        }
+      }
+    },
+    {
+      "check": "Below-threshold price does not source",
+      "prompt": "Find alternatives if average unit cost rises by 5%.",
+      "passed": true,
+      "response": {
+        "reply": "$65.45 → $68.25 (+4.27%) per KAR. The alert threshold was not reached.",
+        "action": "source",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "triggered": false
+      }
+    },
+    {
+      "check": "Above-threshold price creates a sourcing link",
+      "prompt": "Find alternatives if average unit cost rises by 4%.",
+      "passed": true,
+      "response": {
+        "reply": "$65.45 → $68.25 (+4.27%) per KAR. Alert triggered. I prepared a public search; compare equivalent packs and delivered prices.",
+        "action": "source",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "triggered": true,
+        "search_url": "https://www.google.com/search?q=recycled+copy+paper+letter+8.5+x+11+US+suppliers"
+      }
+    },
+    {
+      "check": "Quote assessment remains a preview",
+      "prompt": "Which costs less at $80 per unit or a subscription of $200 that includes 3 units?",
+      "passed": true,
+      "response": {
+        "reply": "Preview: Demand 3 KAR; order 3 whole units. Spot $240.00; subscription $200.00. Lowest cost: subscription.",
+        "action": "preview",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "comparison": {
+          "units": 3,
+          "spot_total": 240.0,
+          "subscription_total": 200.0,
+          "preferred": "subscription"
+        }
+      }
+    },
+    {
+      "check": "An incomplete supplier notice asks for price and effective date",
+      "prompt": "The supplier says the price will go up next quarter. What should we do?",
+      "passed": true,
+      "response": {
+        "reply": "I kept the existing quote. Please provide the new per-unit price and the exact effective date (YYYY-MM-DD).",
+        "action": "supplier_price",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "missing": [
+          "unit_price",
+          "effective_date"
+        ]
+      }
+    },
+    {
+      "check": "Partial supplier information retains the price while asking for the date",
+      "prompt": "The new unit price is $100.",
+      "passed": true,
+      "response": {
+        "reply": "I kept the existing quote. Please provide the exact effective date (YYYY-MM-DD).",
+        "action": "supplier_price",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "missing": [
+          "effective_date"
+        ]
+      }
+    },
+    {
+      "check": "A full-window price preview compares against the unchanged quote",
+      "prompt": "2026-01-01",
+      "passed": true,
+      "response": {
+        "reply": "Preview: at 3 whole units, buying per unit changes from $240.00 to $300.00. Subscription: $200.00. Lowest cost: subscription. The existing quote stays in place.",
+        "action": "price_preview",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "scenario": {
+          "units": 3,
+          "effective_date": "2026-01-01",
+          "applies_in_window": true,
+          "old_spot_total": 240.0,
+          "new_spot_total": 300.0,
+          "delta": 60.0,
+          "subscription_total": 200.0,
+          "preferred": "subscription"
+        }
+      }
+    },
+    {
+      "check": "A mid-window price change asks for the order split",
+      "prompt": "The supplier price goes to $100 effective 2026-02-01.",
+      "passed": true,
+      "response": {
+        "reply": "The price changes during the forecast window. I need separate order quantities before and after that date. The existing quote stays in place.",
+        "action": "supplier_price",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        }
+      }
+    },
+    {
+      "check": "A price after the forecast window has no cost impact",
+      "prompt": "The supplier price goes to $100 effective 2026-04-01.",
+      "passed": true,
+      "response": {
+        "reply": "Preview: at 3 whole units, buying per unit changes from $240.00 to $240.00. Subscription: $200.00. Lowest cost: subscription. The new price begins after the forecast window. The existing quote stays in place.",
+        "action": "price_preview",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "scenario": {
+          "units": 3,
+          "effective_date": "2026-04-01",
+          "applies_in_window": false,
+          "old_spot_total": 240.0,
+          "new_spot_total": 240.0,
+          "delta": 0.0,
+          "subscription_total": 200.0,
+          "preferred": "subscription"
+        }
+      }
+    },
+    {
+      "check": "Hypothetical demand change does not commit",
+      "prompt": "What if demand is reduced by 40%? Compare again.",
+      "passed": true,
+      "response": {
+        "reply": "Preview: Demand 1.8 KAR; order 2 whole units. Spot $160.00; subscription $200.00. Lowest cost: per unit. With the same item and quotes, buying 2 whole units instead of 3 reduces the per-unit purchase total from $240.00 to $160.00. The subscription fee stays fixed.",
+        "action": "preview",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "comparison": {
+          "units": 2,
+          "spot_total": 160.0,
+          "subscription_total": 200.0,
+          "preferred": "per unit"
+        },
+        "demand_preview": {
+          "quantity": 1.8,
+          "unit": "KAR"
+        }
+      }
+    },
+    {
+      "check": "Confirmation updates demand and reverses the lower-cost option",
+      "prompt": "Confirm a 40% demand reduction and compare again.",
+      "passed": true,
+      "response": {
+        "reply": "Confirmed demand: Demand 1.8 KAR; order 2 whole units. Spot $160.00; subscription $200.00. Lowest cost: per unit. With the same item and quotes, buying 2 whole units instead of 3 reduces the per-unit purchase total from $240.00 to $160.00. The subscription fee stays fixed.",
+        "action": "commit",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 2,
+          "quantity": 1.8
+        },
+        "comparison": {
+          "units": 2,
+          "spot_total": 160.0,
+          "subscription_total": 200.0,
+          "preferred": "per unit"
+        }
+      }
+    },
+    {
+      "check": "Missing item and department elicit clarification",
+      "prompt": "Forecast purchasing for the first quarter.",
+      "passed": true,
+      "response": {
+        "reply": "Which product should I forecast?",
+        "action": "forecast",
+        "confirmed": {},
+        "missing": [
+          "item"
+        ]
+      }
+    },
+    {
+      "check": "Unsupported horizon is not silently replaced",
+      "prompt": "Forecast Library Staples Recycled Copy Paper (KAR) for the next 6 months.",
+      "passed": true,
+      "response": {
+        "reply": "I can forecast any single month, calendar quarter (Q1–Q4) or full year from January 2026 through December 2027. Order history ends in December 2025, so every forecast is projected from 2023–2025 orders.",
+        "action": "forecast",
+        "confirmed": {}
+      }
+    },
+    {
+      "check": "A 2027 quarter is forecast from 2025 history",
+      "prompt": "Forecast Library Staples Recycled Copy Paper (KAR) for Q3 2027.",
+      "passed": true,
+      "response": {
+        "reply": "Staples Recycled Copy Paper, 8.5\" x 11\": forecast 3 KAR for Q3 2027 (July–September). 2025 test MAE: 1.50 KAR. The test scored forecasts made just before each window. This window starts 18 months after the last recorded order (December 2025), so the real error is likely larger.",
+        "action": "forecast",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "forecast": {
+          "quantity": 3.0,
+          "horizon": 3,
+          "start": "2027-07"
+        }
+      }
+    },
+    {
+      "check": "A full-year 2027 forecast is supported",
+      "prompt": "Forecast Library Staples Recycled Copy Paper (KAR) for the full year 2027.",
+      "passed": true,
+      "response": {
+        "reply": "Staples Recycled Copy Paper, 8.5\" x 11\": forecast 23 KAR for the full year 2027. 2025 test MAE: 3.00 KAR. The test scored forecasts made just before each window. This window starts 12 months after the last recorded order (December 2025), so the real error is likely larger.",
+        "action": "forecast",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "forecast": {
+          "quantity": 23.0,
+          "horizon": 12,
+          "start": "2027-01"
+        }
+      }
+    },
+    {
+      "check": "A single month in 2027 is supported",
+      "prompt": "Forecast Library Staples Recycled Copy Paper (KAR) for March 2027.",
+      "passed": true,
+      "response": {
+        "reply": "Staples Recycled Copy Paper, 8.5\" x 11\": forecast 1 KAR for March 2027. 2025 test MAE: 1.92 KAR. The test scored forecasts made just before each window. This window starts 14 months after the last recorded order (December 2025), so the real error is likely larger.",
+        "action": "forecast",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "forecast": {
+          "quantity": 1.0,
+          "horizon": 1,
+          "start": "2027-03"
+        }
+      }
+    },
+    {
+      "check": "Periods after 2027 are refused without an estimate",
+      "prompt": "Forecast Library Staples Recycled Copy Paper (KAR) for Q1 2028.",
+      "passed": true,
+      "response": {
+        "reply": "I can forecast any single month, calendar quarter (Q1–Q4) or full year from January 2026 through December 2027. Order history ends in December 2025, so every forecast is projected from 2023–2025 orders.",
+        "action": "forecast",
+        "confirmed": {}
+      }
+    },
+    {
+      "check": "Forecast asks for the missing department without resetting the request",
+      "prompt": "Forecast Staples Recycled Copy Paper (KAR) for the first quarter of 2026.",
+      "passed": true,
+      "response": {
+        "reply": "Which listed product, department, or order unit should I use? Library · Staples Recycled Copy Paper, 8.5\" x 11\" (KAR) / Police · Staples Recycled Copy Paper, 8.5\" x 11\" (KAR) / Public Utilities · Staples Recycled Copy Paper, 8.5\" x 11\" (KAR)",
+        "action": "forecast",
+        "confirmed": {},
+        "missing": [
+          "product, department, or order unit"
+        ]
+      }
+    },
+    {
+      "check": "A department-only reply completes the forecast",
+      "prompt": "Library",
+      "passed": true,
+      "response": {
+        "reply": "Staples Recycled Copy Paper, 8.5\" x 11\": forecast 3 KAR for Q1 2026 (January–March). 2025 test MAE: 1.50 KAR.",
+        "action": "forecast",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "forecast": {
+          "quantity": 3.0,
+          "horizon": 3,
+          "start": "2026-01"
+        }
+      }
+    },
+    {
+      "check": "Quote comparison accepts price before the subscription label",
+      "prompt": "Compare $80 per unit or $200 subscription.",
+      "passed": true,
+      "response": {
+        "reply": "Please provide the number of included units.",
+        "action": "quote",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "missing": [
+          "included_quantity"
+        ]
+      }
+    },
+    {
+      "check": "A short reply completes a partial quote",
+      "prompt": "3 units",
+      "passed": true,
+      "response": {
+        "reply": "Preview: Demand 3 KAR; order 3 whole units. Spot $240.00; subscription $200.00. Lowest cost: subscription.",
+        "action": "preview",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "comparison": {
+          "units": 3,
+          "spot_total": 240.0,
+          "subscription_total": 200.0,
+          "preferred": "subscription"
+        }
+      }
+    },
+    {
+      "check": "Demand preview exposes the proposed quantity without committing it",
+      "prompt": "What if demand is reduced by 40%?",
+      "passed": true,
+      "response": {
+        "reply": "Preview: Demand 1.8 KAR; order 2 whole units. Spot $160.00; subscription $200.00. Lowest cost: per unit. With the same item and quotes, buying 2 whole units instead of 3 reduces the per-unit purchase total from $240.00 to $160.00. The subscription fee stays fixed.",
+        "action": "preview",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 1
+        },
+        "comparison": {
+          "units": 2,
+          "spot_total": 160.0,
+          "subscription_total": 200.0,
+          "preferred": "per unit"
+        },
+        "demand_preview": {
+          "quantity": 1.8,
+          "unit": "KAR"
+        }
+      }
+    },
+    {
+      "check": "Short confirmation saves only the pending preview",
+      "prompt": "Yes, confirm that.",
+      "passed": true,
+      "response": {
+        "reply": "Confirmed demand: Demand 1.8 KAR; order 2 whole units. Spot $160.00; subscription $200.00. Lowest cost: per unit. With the same item and quotes, buying 2 whole units instead of 3 reduces the per-unit purchase total from $240.00 to $160.00. The subscription fee stays fixed.",
+        "action": "commit",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 2,
+          "quantity": 1.8
+        },
+        "comparison": {
+          "units": 2,
+          "spot_total": 160.0,
+          "subscription_total": 200.0,
+          "preferred": "per unit"
+        }
+      }
+    },
+    {
+      "check": "Repeated short confirmation cannot apply a second cut",
+      "prompt": "Confirm that.",
+      "passed": true,
+      "response": {
+        "reply": "There is no demand preview to confirm. Tell me what change to preview first.",
+        "action": "clarify",
+        "confirmed": {
+          "department": "Library",
+          "item": "Staples Recycled Copy Paper, 8.5\" x 11\",",
+          "unit": "KAR",
+          "version": 2,
+          "quantity": 1.8
+        }
+      }
+    },
+    {
+      "check": "Offline market result cites both supplier listings",
+      "prompt": "Compare supplier prices and reviews for 30% recycled US letter copy paper, 5,000 sheets.",
+      "passed": true,
+      "response": {
+        "reply": "Listing snapshot recorded December 5, 2026. Both products below are letter-size 20 lb copy paper with 30% recycled content and 5,000 sheets per carton.\n\nStaples · SKU 492072 · $76.49/carton ($15.30 per 1,000 sheets) · 4.51/5 from 4,272 reviews shown on the listing. Delivery was marked out of stock in the source view.\n\nWalmart Business · Boise Aspen 30, model 054901 · $86.20/carton ($17.24 per 1,000 sheets) · Product rating unverified.\n\nStaples shows the lower listed price, by $9.71 per carton. How many cartons do you need, and is delivery required?",
+        "action": "market",
+        "confirmed": {},
+        "sources": [
+          {
+            "title": "Staples listing",
+            "url": "https://qe24.staples.com/staples-8-5-x-11-us-letter-copy-paper-20-lbs-92-brightness-5000-carton-112350-461757/product_492072",
+            "index": 318
+          },
+          {
+            "title": "Walmart Business listing",
+            "url": "https://business.walmart.com/ip/Boise-Aspen-30-Recycled-8-1-2-x-11-Inch-20-lb-White-Office-Paper-5-000-Count-054901/15118699",
+            "index": 438
+          }
+        ]
+      }
+    },
+    {
+      "check": "Market conversation accepts a quantity update",
+      "prompt": "What if I buy 10 boxes?",
+      "passed": true,
+      "response": {
+        "reply": "For 10 cartons of the same 5,000-sheet paper, Staples lists $764.90 and Walmart Business lists $862.00, before shipping and tax. Staples is $97.10 lower on listed price. Check pickup at Staples or compare delivered totals before choosing.",
+        "action": "market",
+        "confirmed": {},
+        "sources": [
+          {
+            "title": "Staples listing",
+            "url": "https://qe24.staples.com/staples-8-5-x-11-us-letter-copy-paper-20-lbs-92-brightness-5000-carton-112350-461757/product_492072"
+          },
+          {
+            "title": "Walmart Business listing",
+            "url": "https://business.walmart.com/ip/Boise-Aspen-30-Recycled-8-1-2-x-11-Inch-20-lb-White-Office-Paper-5-000-Count-054901/15118699"
+          }
+        ],
+        "market_requirements": {
+          "cartons": 10,
+          "delivery_required": false,
+          "budget_usd": null
+        }
+      }
+    },
+    {
+      "check": "Market conversation records a budget separately from the confirmed plan",
+      "prompt": "Our budget is $800.",
+      "passed": true,
+      "response": {
+        "reply": "For 10 cartons of the same 5,000-sheet paper, Staples lists $764.90 and Walmart Business lists $862.00, before shipping and tax. Staples is $97.10 lower on listed price. Against your $800.00 budget before shipping and tax: Staples is $35.10 under budget. Walmart Business is $62.00 over budget. Check pickup at Staples or compare delivered totals before choosing.",
+        "action": "market",
+        "confirmed": {},
+        "sources": [
+          {
+            "title": "Staples listing",
+            "url": "https://qe24.staples.com/staples-8-5-x-11-us-letter-copy-paper-20-lbs-92-brightness-5000-carton-112350-461757/product_492072"
+          },
+          {
+            "title": "Walmart Business listing",
+            "url": "https://business.walmart.com/ip/Boise-Aspen-30-Recycled-8-1-2-x-11-Inch-20-lb-White-Office-Paper-5-000-Count-054901/15118699"
+          }
+        ],
+        "market_requirements": {
+          "cartons": 10,
+          "delivery_required": false,
+          "budget_usd": 800.0
+        }
+      }
+    },
+    {
+      "check": "Increasing quantity keeps the budget and reports each overage",
+      "prompt": "Same paper, 3 more.",
+      "passed": true,
+      "response": {
+        "reply": "For 13 cartons of the same 5,000-sheet paper, Staples lists $994.37 and Walmart Business lists $1,120.60, before shipping and tax. Staples is $126.23 lower on listed price. Compared with 10 cartons, the listed totals increase by $229.47 at Staples and $258.60 at Walmart Business. Against your $800.00 budget before shipping and tax: Staples is $194.37 over budget. Walmart Business is $320.60 over budget. Check pickup at Staples or compare delivered totals before choosing.",
+        "action": "market",
+        "confirmed": {},
+        "sources": [
+          {
+            "title": "Staples listing",
+            "url": "https://qe24.staples.com/staples-8-5-x-11-us-letter-copy-paper-20-lbs-92-brightness-5000-carton-112350-461757/product_492072"
+          },
+          {
+            "title": "Walmart Business listing",
+            "url": "https://business.walmart.com/ip/Boise-Aspen-30-Recycled-8-1-2-x-11-Inch-20-lb-White-Office-Paper-5-000-Count-054901/15118699"
+          }
+        ],
+        "market_requirements": {
+          "cartons": 13,
+          "delivery_required": false,
+          "budget_usd": 800.0
+        }
+      }
+    },
+    {
+      "check": "Required delivery preserves quantity and budget",
+      "prompt": "I need delivery.",
+      "passed": true,
+      "response": {
+        "reply": "For 13 cartons of the same 5,000-sheet paper, Staples lists $994.37 and Walmart Business lists $1,120.60, before shipping and tax. Staples is $126.23 lower on listed price. Against your $800.00 budget before shipping and tax: Staples is $194.37 over budget. Walmart Business is $320.60 over budget. Staples showed no delivery in the captured listing, and Walmart delivery is unverified. Ask for another delivered quote that fits your budget.",
+        "action": "market",
+        "confirmed": {},
+        "sources": [
+          {
+            "title": "Staples listing",
+            "url": "https://qe24.staples.com/staples-8-5-x-11-us-letter-copy-paper-20-lbs-92-brightness-5000-carton-112350-461757/product_492072"
+          },
+          {
+            "title": "Walmart Business listing",
+            "url": "https://business.walmart.com/ip/Boise-Aspen-30-Recycled-8-1-2-x-11-Inch-20-lb-White-Office-Paper-5-000-Count-054901/15118699"
+          }
+        ],
+        "market_requirements": {
+          "cartons": 13,
+          "delivery_required": true,
+          "budget_usd": 800.0
+        }
+      }
+    },
+    {
+      "check": "Switching to toner does not reuse the paper prices",
+      "prompt": "What if I need 10 boxes of toner instead?",
+      "passed": true,
+      "response": {
+        "reply": "I do not have verified prices or ratings for this product in the local snapshot. Use the search link to check current listings, or share supplier prices and pack sizes here for comparison.",
+        "action": "market",
+        "confirmed": {},
+        "sources": [
+          {
+            "title": "Search supplier listings",
+            "url": "https://www.google.com/search?q=What+if+I+need+10+boxes+of+toner+instead%3F+US+supplier+price+customer+reviews"
+          }
+        ]
+      }
+    }
+  ]
+}

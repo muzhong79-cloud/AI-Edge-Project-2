@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Studio</title>
+<link rel="stylesheet" href="/assets/studio.css">
+</head>
+<body>
+<header class="topbar">
+  <strong class="course">15.071 · Project 2</strong>
+  <nav aria-label="Studio views">
+    <a href="#finance" aria-current="page">Budget</a>
+    <a href="#history">Order history</a>
+    <a href="#chat">Item planner</a>
+  </nav>
+</header>
+<main>
+  <h1>Budget Studio</h1>
+  <p class="tagline">Plan a City of San Diego department's purchasing budget from its purchase-order history.</p>
+  <section id="chat-view" class="view" aria-labelledby="chat-heading">
+    <h2 id="chat-heading">Item planner</h2>
+    <p class="lead">Go from the department budget to a single item: forecast its quantity, compare supplier quotes and preview a change before saving it.</p>
+    <small id="chat-mode" class="mode" role="status"></small>
+<div class="grid">
+<section class="panel">
+<h3>Chat</h3>
+<div id="chat-welcome" class="welcome">
+<p class="welcome-title">What can I help you plan?</p>
+<p class="muted">Pick a starting point. I’ll fill in an example request you can edit before sending. Start with a forecast. Quotes, what-ifs and price checks build on it.</p>
+<div id="chat-cards" class="cards"></div>
+</div>
+<div id="chat-chat" role="log" aria-live="polite"></div>
+<div id="chat-chips" class="chips" role="group" aria-label="Suggested next steps" hidden></div>
+<form id="chat-form">
+<div id="chat-menu" class="menu" role="group" aria-label="Jump to a capability" hidden></div>
+<label for="chat-message">Your request</label>
+<textarea id="chat-message" rows="3" maxlength="2000" required placeholder="Type a request, or pick a starting point above."></textarea>
+<button class="primary" id="chat-send">Send</button>
+<button type="button" id="chat-reset">New chat</button>
+</form>
+<p id="chat-status" role="status"></p>
+</section>
+<aside class="panel" aria-labelledby="chat-plan-title">
+<h3 id="chat-plan-title">Your plan</h3>
+<p id="chat-plan-empty" class="muted">Nothing yet. Run a forecast to start a plan; quotes, price changes and market checks will collect here.</p>
+<dl id="chat-plan" class="plan"></dl>
+</aside>
+</div>
+<h3 class="fin-subhead">Item tools</h3>
+<section class="panel" aria-labelledby="history-forecast-title">
+<h3 id="history-forecast-title">Forecast office-supply orders</h3>
+<p class="muted">Estimate order quantities from purchase records. Inventory and actual use are unavailable.</p>
+<button id="history-load-forecast">Load forecasts</button>
+<div id="history-forecast-controls" hidden>
+  <div class="controls">
+    <label>Item and department<select id="history-forecast-item"></select></label>
+    <label>Forecast window<select id="history-forecast-window"></select></label>
+  </div>
+</div>
+<p id="history-forecast-output" role="status" style="margin-top:12px"></p>
+<p class="muted" id="history-forecast-method" hidden>Forecasts run from January 2026 to December 2027 and use order history through December 2025. For each window length (month, quarter, year) we select the method on 2024 and test it on rolling 2025 windows, each forecast made just before its window. Later windows project further past the data, so expect larger errors. We match department, commodity code, item description and order unit. Months with no recorded orders count as zero. The forecast covers recurring items with orders in at least 12 months during 2023–2024.</p>
+<div id="history-sourcing-monitor" hidden>
+  <h3>Cost alert and alternative sourcing</h3>
+  <div class="controls">
+    <label>Alert when unit cost rises by (%)<input id="history-cost-trigger" type="number" min="0" step="any" value="4"></label>
+    <label>Or when unit cost reaches ($)<input id="history-cost-cap" type="number" min="0.01" step="0.01" placeholder="Optional"></label>
+  </div>
+  <p id="history-cost-alert" role="status" style="margin-top:12px"></p>
+  <div id="history-sourcing-options" hidden>
+    <label>Required public product specifications<input id="history-search-specs" maxlength="150" placeholder="Product type, size, compatibility, pack size"></label>
+    <div class="controls" style="margin-top:10px">
+      <a id="history-public-search" target="_blank" rel="noopener noreferrer" hidden>Search the public web for alternatives ↗</a>
+    </div>
+    <p class="muted">Confirm the specs, then compare delivered cost for the same pack size and quality. Historical product descriptions may omit details.</p>
+    <p id="history-paper-candidates" hidden>Examples for the illustrated paper specification:
+      <a href="https://www.officedepot.com/a/products/409940650/Office-Depot-Brand-EnviroCopy-30-Paper/" target="_blank" rel="noopener noreferrer">Office Depot EnviroCopy</a> and
+      <a href="https://order.sandiaofficesupply.com/Product/CAS/054901/1011665660" target="_blank" rel="noopener noreferrer">Boise ASPEN 30</a>.
+      Confirm delivered price, availability and purchasing eligibility.</p>
+  </div>
+</div>
+</section>
+<section class="panel" aria-labelledby="history-trial-title">
+<h3 id="history-trial-title">Worked example: toner orders</h3>
+<p class="muted">Real toner orders from City Treasurer. Illustrative supplier quotes. Guided offline example.</p>
+<div class="controls">
+<button id="history-trial-why">Why did order value fall?</button>
+<button id="history-trial-preview" disabled>What if we subscribed?</button>
+<button id="history-trial-commit" disabled>Confirm 20% lower demand</button>
+</div>
+<div id="history-trial-result" role="log" aria-live="polite" style="margin-top:12px"></div>
+<details id="history-trial-source" hidden><summary>View source purchase-order lines</summary><p id="history-trial-lines"></p></details>
+</section>
+  </section>
+  <section id="history-view" class="view" aria-labelledby="history-heading" hidden>
+    <h2 id="history-heading">Order history</h2>
+    <p class="lead">Look up purchase orders by department, budget category and commodity. Totals here are by calendar year (January–December).</p>
+<p id="history-status" role="status">Reading purchase-order lines…</p>
+<div id="history-explorer" hidden>
+<section class="panel">
+<h2>Purchase-order value by calendar year</h2>
+<div class="controls">
+<label>Department<select id="history-department"><option value="">All city departments</option></select></label>
+<label>Reduction to test (%)<input id="history-reduction" type="number" min="0" max="100" step="0.1" value="10"></label>
+</div>
+<div class="years" id="history-years" aria-label="Select baseline year" style="margin-top:14px"></div>
+<p id="history-target-result" role="status"></p>
+<p class="muted">The target is a what-if calculation based on recorded orders. Orders can include goods and services.</p>
+</section>
+<section class="panel">
+<h2 id="history-category-title">Commodity breakdown</h2>
+<div class="controls">
+<label>Budget category<select id="history-budget-category"><option value="">All categories</option></select></label>
+<label class="grow">Find a commodity by name or code<input id="history-search" type="search" placeholder="e.g. paper, toner, furniture"></label>
+</div>
+<p id="history-category-summary" class="muted" role="status"></p>
+<div class="table-wrap">
+<table><thead><tr><th scope="col">Code</th><th scope="col">Commodity</th><th scope="col">Category</th><th scope="col" class="number">Order value</th><th scope="col" class="number">Lines</th></tr></thead><tbody id="history-categories"></tbody></table>
+</div>
+<div class="controls" style="margin-top:12px"><button id="history-previous">Previous</button><button id="history-next">Next</button><small id="history-results"></small></div>
+</section>
+<section class="panel">
+<details><summary>Source and how the baseline was calculated</summary><p id="history-audit" style="margin-top:10px"></p>
+<p>Order value uses the source’s Effective Price. The same order line is counted once. If departments share it, its value is included citywide and listed under Multiple departments. Conflicting versions of a line are excluded. Each commodity is grouped by its published code and displayed under its most common label.</p>
+<a href="https://data.sandiego.gov/datasets/purchase-order-vendors/">City of San Diego purchase orders</a></details>
+</section>
+</div>
+  </section>
+  <section id="benchmark-view" class="view" aria-labelledby="benchmark-heading" hidden>
+    <h2 id="benchmark-heading">Model tests</h2>
+    <p class="lead">Replay a stapler scenario to check how the assistant handles incomplete or conflicting requirements.</p>
+<div class="toolbar">
+<label>Agent<select id="benchmark-variant"><option value="rule">Rule-based demo · offline</option><option value="history">Live model · conversation only</option><option value="ledger">Live model · conversation + ledger</option></select></label>
+<button id="benchmark-reset">New chat</button>
+<label>Benchmark case<select id="benchmark-scenario"></select></label>
+<button id="benchmark-replay" class="primary">Run case</button>
+<button id="benchmark-compare">Compare live agents</button>
+</div>
+<div class="columns">
+<section class="panel stack" aria-labelledby="benchmark-chat-title">
+<h3 id="benchmark-chat-title">Purchase conversation</h3>
+<div id="benchmark-chat" role="log" aria-live="polite"></div>
+<form class="composer" id="benchmark-composer"><input id="benchmark-message" aria-label="Message" placeholder="I need one stapler for our office." maxlength="2000" required><button class="primary">Send</button></form>
+<p id="benchmark-status" class="muted" role="status"></p>
+<details><summary>Illustrative product catalog</summary><div id="benchmark-catalog"></div></details>
+</section>
+<aside class="panel stack" aria-labelledby="benchmark-trace-title">
+<h3 id="benchmark-trace-title">Decision trace</h3>
+<div class="state-grid">
+<section class="state"><h3>Confirmed requirements <span id="benchmark-version"></span></h3><p id="benchmark-committed">Awaiting requirements</p><small id="benchmark-current-pick"></small></section>
+<section class="state preview"><h3>What-if preview</h3><p id="benchmark-preview">No active preview</p><small id="benchmark-preview-pick"></small></section>
+</div>
+<div id="benchmark-result" class="muted">Catalog check appears once requirements are complete.</div>
+<div id="benchmark-runs" class="actions" hidden></div>
+<div id="benchmark-score" class="muted" hidden></div>
+<div id="benchmark-trace" class="muted"></div>
+<div class="actions"><button id="benchmark-download" disabled>Download trace</button></div>
+</aside>
+</div>
+  </section>
+  <section id="finance-view" class="view" aria-labelledby="finance-heading" hidden>
+    <h2 id="finance-heading">Department budget</h2>
+    <p class="lead">Plan a department's FY2027 non-personnel budget by expense category. Fiscal years run July–June; figures are purchase-order commitments.</p>
+    <div class="fin-controls">
+      <label for="finance-dept">Department <select id="finance-dept" disabled><option>Loading departments…</option></select></label>
+      <label class="fin-check" id="finance-attribute-wrap" hidden><input type="checkbox" id="finance-attribute"> Include matched lines without a department</label>
+      <small id="finance-mode" class="mode"></small>
+    </div>
+    <p id="finance-status" role="status" class="muted">Reading purchase-order lines… this takes a few seconds the first time.</p>
+<div class="fin-layout" id="finance-body" hidden>
+<div class="fin-main">
+<section class="panel" aria-labelledby="finance-baseline-title">
+<h3 id="finance-baseline-title"><span class="fin-step">1</span> Baseline</h3>
+<div id="finance-tiles" class="fin-tiles"></div>
+<div id="finance-checks" class="fin-checks"></div>
+<div class="fin-chart-head">
+<p class="fin-chart-title">Spend by fiscal year and category</p>
+<label class="fin-check"><input type="checkbox" id="finance-pass"> Show pass-throughs</label>
+</div>
+<div id="finance-legend" class="fin-legend"></div>
+<details class="fin-defs"><summary>What's in each category</summary><dl id="finance-defs"></dl></details>
+<div id="finance-chart" class="fin-chart"></div>
+<details><summary>Table view</summary><div class="table-wrap"><table id="finance-table"></table></div></details>
+</section>
+<section class="panel" aria-labelledby="finance-change-title">
+<h3 id="finance-change-title"><span class="fin-step">2</span> What changed, FY2024 → FY2025</h3>
+<p class="muted">Click any row to ask why it changed.</p>
+<h4 class="fin-subhead">By category</h4>
+<div id="finance-types" class="fin-rows"></div>
+<h4 class="fin-subhead">Top 5 items behind the change</h4>
+<div id="finance-drivers" class="fin-rows"></div>
+<details id="finance-more-wrap"><summary id="finance-more-label">Show more items</summary><div id="finance-more" class="fin-rows"></div></details>
+</section>
+<section class="panel" aria-labelledby="finance-risk-title">
+<h3 id="finance-risk-title"><span class="fin-step">3</span> Risks</h3>
+<div id="finance-risk-tiles" class="fin-tiles"></div>
+<details><summary>Largest categories and vendor share, FY2025</summary><div class="table-wrap"><table id="finance-risk-table"></table></div></details>
+</section>
+<section class="panel" aria-labelledby="finance-plan-title">
+<h3 id="finance-plan-title"><span class="fin-step">4</span> FY2026–FY2027 plan</h3>
+<p class="muted">Each line starts from this department's own history. Rates and the one-time allowance are filled in from the data; change any of them.</p>
+<div id="finance-plan" class="fin-plan"></div>
+<div class="table-wrap"><table id="finance-rates" class="fin-worksheet"></table></div>
+<div class="actions"><button class="primary" id="finance-save" disabled>Save</button><button id="finance-discard" disabled>Discard</button></div>
+<details><summary>How this is calculated</summary><div id="finance-plan-detail"></div><p class="fin-sub">Saved versions</p><ol id="finance-versions" class="fin-versions"></ol></details>
+</section>
+<section class="panel" aria-labelledby="finance-memo-title">
+<h3 id="finance-memo-title"><span class="fin-step">5</span> Budget memo</h3>
+<p class="muted" id="finance-memo-note"></p>
+<div class="actions"><button class="primary" id="finance-memo-download">Download memo</button><button id="finance-memo-copy">Copy</button></div>
+</section>
+</div>
+<aside class="panel fin-chat" aria-labelledby="finance-chat-title">
+<h3 id="finance-chat-title">Ask about <span id="finance-chat-dept"></span></h3>
+<div id="finance-chat" class="fin-log" role="log" aria-live="polite"></div>
+<div id="finance-suggest" class="chips fin-suggest" role="group" aria-label="Suggested questions"></div>
+<form id="finance-form">
+<label for="finance-message">Your question</label>
+<textarea id="finance-message" rows="2" maxlength="1000" required placeholder="Why did spend change? Assume 3% growth and defer 20% of capital."></textarea>
+<button class="primary" id="finance-send">Send</button>
+</form>
+<p id="finance-chat-status" role="status" class="muted"></p>
+</aside>
+</div>
+  </section>
+</main>
+<footer class="site-footer">
+  <span>Data: <a href="https://data.sandiego.gov/datasets/purchase-order-vendors/">City of San Diego purchase orders</a>, January 2023 – December 2025. Figures are purchase-order commitments, not payments.</span>
+  <a href="#benchmark">Model tests</a>
+</footer>
+<script type="module" src="/assets/navigation.js"></script>
+<script type="module" src="/assets/chat.js"></script>
+<script type="module" src="/assets/history.js"></script>
+<script type="module" src="/assets/benchmark.js"></script>
+<script type="module" src="/assets/finance.js"></script>
+</body>
+</html>

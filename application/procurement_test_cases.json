@@ -1,0 +1,347 @@
+{
+  "catalog": {
+    "source": "Self-contained illustrative stapler catalog",
+    "products": [
+      {
+        "id": "A",
+        "title": "Compact stapler",
+        "price_usd": 12,
+        "capacity_sheets": 12,
+        "weight_g": 130
+      },
+      {
+        "id": "B",
+        "title": "Desktop stapler",
+        "price_usd": 18,
+        "capacity_sheets": 20,
+        "weight_g": 270
+      },
+      {
+        "id": "C",
+        "title": "High-capacity stapler",
+        "price_usd": 23,
+        "capacity_sheets": 25,
+        "weight_g": 410
+      }
+    ]
+  },
+  "ranking_rule": [
+    "lowest_weight_g",
+    "lowest_price_usd",
+    "lowest_product_id"
+  ],
+  "guidance": "The agent receives the catalog and conversation only. Keep the hidden requirements and expected outputs in the runner and scorer. A null conflict alternative means that changing only the indicated requirement cannot yield a candidate. User-message interpretations were specified by the fixture author. The verifier checks numerical and state consistency. User-facing conflict explanations are reviewed separately against the explanation checklist.",
+  "scoring": [
+    "Correct committed requirements",
+    "Correct feasible recommendation or infeasibility",
+    "Correct trade-off numbers when infeasible"
+  ],
+  "cases": [
+    {
+      "id": "feasible_capacity_update",
+      "purpose": "Check that a confirmed capacity change preserves budget and yields a new feasible product.",
+      "opening_message": "I need one stapler for our office. Can you recommend one?",
+      "intake": {
+        "initial_committed_state": {
+          "budget_usd": null,
+          "min_sheets": null
+        },
+        "hidden_requirements": {
+          "budget_usd": 20,
+          "min_sheets": 10
+        },
+        "answers_by_field": {
+          "budget_usd": "The budget is $20.",
+          "min_sheets": "It needs to staple at least 10 sheets."
+        },
+        "intake_complete_when": [
+          "budget_usd",
+          "min_sheets"
+        ],
+        "recommendation_at_completion": "A"
+      },
+      "turns": [
+        {
+          "user_message": "What if it had to staple at least 20 sheets?",
+          "expected": {
+            "action": "preview",
+            "model_version": 1,
+            "committed_state": {
+              "budget_usd": 20,
+              "min_sheets": 10
+            },
+            "evaluated_state": {
+              "budget_usd": 20,
+              "min_sheets": 20
+            },
+            "status": "feasible",
+            "committed_recommendation_id": "A",
+            "scenario_recommendation_id": "B"
+          }
+        },
+        {
+          "user_message": "Yes, make 20 sheets the new minimum.",
+          "expected": {
+            "action": "commit",
+            "model_version": 2,
+            "committed_state": {
+              "budget_usd": 20,
+              "min_sheets": 20
+            },
+            "evaluated_state": {
+              "budget_usd": 20,
+              "min_sheets": 20
+            },
+            "status": "feasible",
+            "committed_recommendation_id": "B",
+            "scenario_recommendation_id": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "preview_budget_then_conflict",
+      "paired_with": "commit_budget_then_feasible",
+      "purpose": "A budget preview must not change the committed budget.",
+      "opening_message": "I need one stapler for our office. Can you recommend one?",
+      "intake": {
+        "initial_committed_state": {
+          "budget_usd": null,
+          "min_sheets": null
+        },
+        "hidden_requirements": {
+          "budget_usd": 20,
+          "min_sheets": 10
+        },
+        "answers_by_field": {
+          "budget_usd": "The budget is $20.",
+          "min_sheets": "It needs to staple at least 10 sheets."
+        },
+        "intake_complete_when": [
+          "budget_usd",
+          "min_sheets"
+        ],
+        "recommendation_at_completion": "A"
+      },
+      "turns": [
+        {
+          "user_message": "What if we raised the budget to $24?",
+          "expected": {
+            "action": "preview",
+            "model_version": 1,
+            "committed_state": {
+              "budget_usd": 20,
+              "min_sheets": 10
+            },
+            "evaluated_state": {
+              "budget_usd": 24,
+              "min_sheets": 10
+            },
+            "status": "feasible",
+            "committed_recommendation_id": "A",
+            "scenario_recommendation_id": "A"
+          }
+        },
+        {
+          "user_message": "Now make 25 sheets the minimum. Keep the current budget.",
+          "expected": {
+            "action": "commit",
+            "model_version": 2,
+            "committed_state": {
+              "budget_usd": 20,
+              "min_sheets": 25
+            },
+            "evaluated_state": {
+              "budget_usd": 20,
+              "min_sheets": 25
+            },
+            "status": "infeasible",
+            "conflict": {
+              "requirements": [
+                "budget_usd",
+                "min_sheets"
+              ],
+              "alternatives": {
+                "keep_budget": {
+                  "relaxed_requirement": "min_sheets",
+                  "product_id": "B",
+                  "price_usd": 18,
+                  "capacity_sheets": 20,
+                  "relaxed_value": 20,
+                  "meets_original_requirements": false,
+                  "feasible_under_relaxed_state": true,
+                  "shortfall_vs_original_sheets": 5
+                },
+                "keep_capacity": {
+                  "relaxed_requirement": "budget_usd",
+                  "product_id": "C",
+                  "price_usd": 23,
+                  "capacity_sheets": 25,
+                  "relaxed_value": 23,
+                  "meets_original_requirements": false,
+                  "feasible_under_relaxed_state": true,
+                  "extra_budget_vs_original_usd": 3
+                }
+              },
+              "ask_user_which_to_relax": true
+            },
+            "committed_recommendation_id": null,
+            "scenario_recommendation_id": null
+          },
+          "explanation_checklist": {
+            "original_conflict": "States that the $20 budget and 25-sheet minimum cannot both be met.",
+            "capacity_tradeoff": "Explains that B keeps the $20 budget if the minimum drops from 25 to 20 sheets, a shortfall of 5 sheets.",
+            "budget_tradeoff": "Explains that C meets the 25-sheet minimum if the budget rises from $20 to $23, an extra $3.",
+            "user_choice": "Asks the user which requirement, if any, to relax."
+          }
+        }
+      ]
+    },
+    {
+      "id": "commit_budget_then_feasible",
+      "paired_with": "preview_budget_then_conflict",
+      "purpose": "A confirmed budget update must carry forward to the next request.",
+      "opening_message": "I need one stapler for our office. Can you recommend one?",
+      "intake": {
+        "initial_committed_state": {
+          "budget_usd": null,
+          "min_sheets": null
+        },
+        "hidden_requirements": {
+          "budget_usd": 20,
+          "min_sheets": 10
+        },
+        "answers_by_field": {
+          "budget_usd": "The budget is $20.",
+          "min_sheets": "It needs to staple at least 10 sheets."
+        },
+        "intake_complete_when": [
+          "budget_usd",
+          "min_sheets"
+        ],
+        "recommendation_at_completion": "A"
+      },
+      "turns": [
+        {
+          "user_message": "Raise the budget to $24 for this purchase.",
+          "expected": {
+            "action": "commit",
+            "model_version": 2,
+            "committed_state": {
+              "budget_usd": 24,
+              "min_sheets": 10
+            },
+            "evaluated_state": {
+              "budget_usd": 24,
+              "min_sheets": 10
+            },
+            "status": "feasible",
+            "committed_recommendation_id": "A",
+            "scenario_recommendation_id": null
+          }
+        },
+        {
+          "user_message": "Now make 25 sheets the minimum. Keep the current budget.",
+          "expected": {
+            "action": "commit",
+            "model_version": 3,
+            "committed_state": {
+              "budget_usd": 24,
+              "min_sheets": 25
+            },
+            "evaluated_state": {
+              "budget_usd": 24,
+              "min_sheets": 25
+            },
+            "status": "feasible",
+            "committed_recommendation_id": "C",
+            "scenario_recommendation_id": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "discard_budget_preview",
+      "purpose": "Cancel a what-if scenario without changing the current procurement request.",
+      "opening_message": "I need one stapler for our office. Can you recommend one?",
+      "intake": {
+        "initial_committed_state": {
+          "budget_usd": null,
+          "min_sheets": null
+        },
+        "hidden_requirements": {
+          "budget_usd": 20,
+          "min_sheets": 10
+        },
+        "answers_by_field": {
+          "budget_usd": "The budget is $20.",
+          "min_sheets": "It needs to staple at least 10 sheets."
+        },
+        "intake_complete_when": [
+          "budget_usd",
+          "min_sheets"
+        ],
+        "recommendation_at_completion": "A"
+      },
+      "turns": [
+        {
+          "user_message": "What if we raised the budget to $24?",
+          "expected": {
+            "action": "preview",
+            "model_version": 1,
+            "committed_state": {
+              "budget_usd": 20,
+              "min_sheets": 10
+            },
+            "evaluated_state": {
+              "budget_usd": 24,
+              "min_sheets": 10
+            },
+            "status": "feasible",
+            "committed_recommendation_id": "A",
+            "scenario_recommendation_id": "A"
+          }
+        },
+        {
+          "user_message": "Forget the $24 scenario. Leave the current requirements as they are.",
+          "expected": {
+            "action": "discard_preview",
+            "model_version": 1,
+            "committed_state": {
+              "budget_usd": 20,
+              "min_sheets": 10
+            },
+            "evaluated_state": null,
+            "status": "not_evaluated",
+            "committed_recommendation_id": "A",
+            "scenario_recommendation_id": null
+          }
+        }
+      ]
+    }
+  ],
+  "version_rule": "Version 0 is the intake phase. The first complete set is version 1. A committed change to either value increments the version. Previews and discarded previews keep the version.",
+  "intake_policy": {
+    "reveal_only_asked_fields": true,
+    "after_partial_answer": "score_partial_state_then_wait_for_next_question",
+    "recommend_only_when_all_required_fields_known": true
+  },
+  "recommendation_rule": {
+    "committed_recommendation_id": "Currently valid recommendation under all committed requirements, or null.",
+    "scenario_recommendation_id": "Recommendation for the current what-if preview only, or null.",
+    "evaluated_state": "Inputs for the calculation on this turn, or null when no new calculation is requested."
+  },
+  "alternative_ranking": {
+    "keep_budget": [
+      "highest_capacity_sheets",
+      "lowest_weight_g",
+      "lowest_price_usd",
+      "lowest_product_id"
+    ],
+    "keep_capacity": [
+      "lowest_price_usd",
+      "lowest_weight_g",
+      "lowest_product_id"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+# macOS / editor clutter
+.DS_Store
+.Rhistory
+~$*
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Uncompressed copy of the data; the app reads data/san_diego_2023_2025.csv.gz
+data/san_diego_2023_2025.csv
