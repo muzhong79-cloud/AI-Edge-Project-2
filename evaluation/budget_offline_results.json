@@ -1,0 +1,346 @@
+{
+  "mode": "offline",
+  "routing": {
+    "passed": 17,
+    "total": 20,
+    "checks": [
+      {
+        "check": "Routes to explain_change",
+        "question": "What drove the change?",
+        "passed": true,
+        "expected": {
+          "intent": "explain_change"
+        },
+        "got": {
+          "intent": "explain_change"
+        },
+        "router": "offline rules",
+        "reply": "Controllable spend went from $126.5M in FY2024 to $116.2M in FY2025 (−$10.2M, -8.1%). By category: Capital outlay −$5.5M; Contracts & services +$262K; Supplies & materials −$360K; Information technology +$388K; Energy & utilities −$5.0M. Largest movers: Passenger motor vehicles −$8.8M; Truck chassis +$5.5M; Fuel (all fuel labels) −$5.0M."
+      },
+      {
+        "check": "Routes to explain_change",
+        "question": "Why did fuel drop?",
+        "passed": true,
+        "expected": {
+          "intent": "explain_change"
+        },
+        "got": {
+          "intent": "explain_change"
+        },
+        "router": "offline rules",
+        "reply": "Fuel (all fuel labels): $18.7M in FY2024 → $13.7M in FY2025 (−$5.0M, -26.6%). This combines 4 labels: Diesel fuel, Fuel Oils, Gasoline or Petrol, Vehicle fueling service. Largest lines: FY2025 FY25 Fleet Ops Mansfield Fuel - UL $6.4M; FY2024 Fleet Operations FY 24 SC Fuel -Unleaded $4.9M; FY2025 FY25 Fleet Ops Mansfield Fuel - RD $3.9M."
+      },
+      {
+        "check": "Routes to explain_change",
+        "question": "Why did Fleet spending fall 8% last year?",
+        "passed": true,
+        "expected": {
+          "intent": "explain_change"
+        },
+        "got": {
+          "intent": "explain_change"
+        },
+        "router": "offline rules",
+        "reply": "Controllable spend went from $126.5M in FY2024 to $116.2M in FY2025 (−$10.2M, -8.1%). By category: Capital outlay −$5.5M; Contracts & services +$262K; Supplies & materials −$360K; Information technology +$388K; Energy & utilities −$5.0M. Largest movers: Passenger motor vehicles −$8.8M; Truck chassis +$5.5M; Fuel (all fuel labels) −$5.0M."
+      },
+      {
+        "check": "Routes to category_contents",
+        "question": "What's in capital outlay?",
+        "passed": true,
+        "expected": {
+          "intent": "category_contents"
+        },
+        "got": {
+          "intent": "category_contents"
+        },
+        "router": "offline rules",
+        "reply": "Capital outlay: Long-lasting assets: vehicles, heavy machinery, construction, and equipment of $5,000+ per item. For Fleet Op & Energy in FY2025 it was $81.8M, mostly Safety and rescue vehicles $28.1M (34%); Passenger motor vehicles $19.1M (23%); Truck chassis $18.4M (23%); Earth moving machinery $4.4M (5%); Road sweeper $3.1M (4%)."
+      },
+      {
+        "check": "Routes to category_contents",
+        "question": "What does energy & utilities include for this department?",
+        "passed": true,
+        "expected": {
+          "intent": "category_contents"
+        },
+        "got": {
+          "intent": "category_contents"
+        },
+        "router": "offline rules",
+        "reply": "Fleet Op & Energy in FY2025, largest items per category. Capital outlay $81.8M: Safety and rescue vehicles, Passenger motor vehicles; Contracts & services $3.7M: Energy or utility consulting service, Towing service for commercial and private vehicles; Supplies & materials $16.3M: Vehicle servicing equipment, Oils; Information technology $775K: Data services, Software maintenance and support; Energy & utilities $13.7M: Fuel, Electric utilities. Ask about one category for more detail."
+      },
+      {
+        "check": "Routes to show_lines",
+        "question": "Show the largest capital lines in FY25",
+        "passed": true,
+        "expected": {
+          "intent": "show_lines",
+          "fiscal_year": 2025
+        },
+        "got": {
+          "intent": "show_lines",
+          "fiscal_year": 2025
+        },
+        "router": "offline rules",
+        "reply": "Capital outlay in FY2025: 1,274 lines, $81.8M. Largest: 2024-10-14 F02193 - Pierce \\Frontline 40' Mobile Co $2.8M; 2024-10-11 F02322 - 1500 GPM Triple Combination Pum $1.4M; 2024-10-11 F02327 - 1500 GPM Triple Combination Pum $1.4M; 2024-10-11 F02323 - 1500 GPM Triple Combination Pum $1.4M; 2024-10-11 F02325 - 1500 GPM Triple Combination Pum $1.4M."
+      },
+      {
+        "check": "Routes to risks",
+        "question": "Which vendors do we depend on most?",
+        "passed": true,
+        "expected": {
+          "intent": "risks"
+        },
+        "got": {
+          "intent": "risks"
+        },
+        "router": "offline rules",
+        "reply": "In FY2025, 21 of 28 categories over $250K relied on one vendor for more than 80% of spend ($69.3M). The largest vendor received 43.5% of controllable spend. Biggest single-vendor categories: Passenger motor vehicles $19.1M (100%); Truck chassis $18.4M (100%); Vehicle fueling service $13.3M (100%). Vendor names are withheld in the source data."
+      },
+      {
+        "check": "Routes to timing",
+        "question": "Is capital spending behind last year?",
+        "passed": true,
+        "expected": {
+          "intent": "timing"
+        },
+        "got": {
+          "intent": "timing"
+        },
+        "router": "offline rules",
+        "reply": "Capital orders in the first half (Jul–Dec): $45.1M in FY2025 vs $26.9M in FY2026 (-40.2%). That is well behind last year. Either purchases were deferred or orders will land in the second half; confirm with the department before carrying the gap into FY2027."
+      },
+      {
+        "check": "Routes to forecast_method",
+        "question": "How is the FY2027 budget estimated?",
+        "passed": true,
+        "expected": {
+          "intent": "forecast_method"
+        },
+        "got": {
+          "intent": "forecast_method"
+        },
+        "router": "offline rules",
+        "reply": "Each part of Fleet Op & Energy's plan starts from the department's own history, leaving out one-time orders ($1M+ that did not recur). Operating spend (contracts & services, supplies, IT) starts from FY2025 and grows at the average of the two recent growth rates: +7.4% (FY2025 vs FY2024) and +5.7% (Jul–Dec 2025 vs Jul–Dec 2024), so +6.6% a year. Capital outlay and energy are lumpy, so they use the FY2024–FY2025 average, held flat. A one-time projects allowance of $575K is the average of FY2024 ($1.1M) and FY2025 ($0). You can change any rate or the allowance. Debt, pass-throughs and staff costs are not in the plan."
+      },
+      {
+        "check": "Routes to scenario",
+        "question": "Assume 3% growth and defer 20% of capital",
+        "passed": true,
+        "expected": {
+          "intent": "scenario",
+          "overall_percent": 3,
+          "defer_capital_percent": 20
+        },
+        "got": {
+          "intent": "scenario",
+          "overall_percent": 3.0,
+          "defer_capital_percent": 20.0
+        },
+        "router": "offline rules",
+        "reply": "Preview: FY2027 $107.4M, −$3.3M vs saved v2. Not saved yet: see the plan panel to save or discard."
+      },
+      {
+        "check": "Routes to scenario",
+        "question": "Plan for fuel +8% and defer 20% of capital",
+        "passed": true,
+        "expected": {
+          "intent": "scenario",
+          "energy_percent": 8,
+          "defer_capital_percent": 20
+        },
+        "got": {
+          "intent": "scenario",
+          "energy_percent": 8.0,
+          "defer_capital_percent": 20.0
+        },
+        "router": "offline rules",
+        "reply": "Preview: FY2027 $110.6M, $0 vs saved v2. Not saved yet: see the plan panel to save or discard."
+      },
+      {
+        "check": "Routes to scenario",
+        "question": "Remove the one-time projects allowance",
+        "passed": true,
+        "expected": {
+          "intent": "scenario",
+          "one_time_millions": 0
+        },
+        "got": {
+          "intent": "scenario",
+          "one_time_millions": 0
+        },
+        "router": "offline rules",
+        "reply": "Preview: FY2027 $124.3M, +$13.7M vs saved v2. Not saved yet: see the plan panel to save or discard."
+      },
+      {
+        "check": "Routes to cut_target",
+        "question": "If I have to cut 10%, where does it come from?",
+        "passed": true,
+        "expected": {
+          "intent": "cut_target",
+          "cut_percent": 10
+        },
+        "got": {
+          "intent": "cut_target",
+          "cut_percent": 10.0
+        },
+        "router": "offline rules",
+        "reply": "A 10% cut to saved v2 ($110.6M) is $11.1M. Any one of these would cover it: set every category to -9.7% a year instead of the current rates; defer 16% of capital outlay ($67.6M planned)."
+      },
+      {
+        "check": "Routes to data_checks",
+        "question": "Are there any data problems I should know about?",
+        "passed": true,
+        "expected": {
+          "intent": "data_checks"
+        },
+        "got": {
+          "intent": "data_checks"
+        },
+        "router": "offline rules",
+        "reply": "Fuel (all fuel labels): spend moved between labels from FY2024 to FY2025 (Vehicle fueling service $1.7M → $13.3M; Gasoline or Petrol $10.1M → $144K; Diesel fuel $6.9M → $250K). Combined, the change is −$5.0M; comparisons use the combined figure. FY2023 covers Jan–Jun 2023 and FY2026 covers Jul–Dec 2025. Compare full years FY2024 and FY2025, or the first half of FY2026 with the first half of FY2025."
+      },
+      {
+        "check": "Routes to summary",
+        "question": "Give me an overview of this department",
+        "passed": true,
+        "expected": {
+          "intent": "summary"
+        },
+        "got": {
+          "intent": "summary"
+        },
+        "router": "offline rules",
+        "reply": "Fleet Op & Energy: controllable spend $116.2M in FY2025 (-8.1% vs FY2024). By category: capital outlay $81.8M, contracts & services $3.7M, supplies & materials $16.3M, information technology $775K, energy & utilities $13.7M. Saved FY2027 plan v2: $110.6M."
+      },
+      {
+        "check": "Routes to clarify",
+        "question": "What's the weather tomorrow?",
+        "passed": true,
+        "expected": {
+          "intent": "clarify"
+        },
+        "got": {
+          "intent": "clarify"
+        },
+        "router": "offline rules",
+        "reply": "I can explain a change (\"Why did fuel drop?\"), list lines (\"Show the largest capital lines in FY25\"), check vendor dependence, check timing, explain the forecast, or set a scenario (\"Assume 3% growth and defer 20% of capital\")."
+      },
+      {
+        "check": "Routes to explain_change",
+        "question": "How come we spent less on vehicles this year than last year?",
+        "passed": false,
+        "expected": {
+          "intent": "explain_change"
+        },
+        "got": {
+          "intent": "clarify"
+        },
+        "router": "offline rules",
+        "reply": "I can explain a change (\"Why did fuel drop?\"), list lines (\"Show the largest capital lines in FY25\"), check vendor dependence, check timing, explain the forecast, or set a scenario (\"Assume 3% growth and defer 20% of capital\")."
+      },
+      {
+        "check": "Routes to risks",
+        "question": "Are we overly reliant on any one supplier?",
+        "passed": true,
+        "expected": {
+          "intent": "risks"
+        },
+        "got": {
+          "intent": "risks"
+        },
+        "router": "offline rules",
+        "reply": "In FY2025, 21 of 28 categories over $250K relied on one vendor for more than 80% of spend ($69.3M). The largest vendor received 43.5% of controllable spend. Biggest single-vendor categories: Passenger motor vehicles $19.1M (100%); Truck chassis $18.4M (100%); Vehicle fueling service $13.3M (100%). Vendor names are withheld in the source data."
+      },
+      {
+        "check": "Routes to cut_target",
+        "question": "Where would a 5% reduction come from?",
+        "passed": false,
+        "expected": {
+          "intent": "cut_target",
+          "cut_percent": 5
+        },
+        "got": {
+          "intent": "clarify",
+          "cut_percent": null
+        },
+        "router": "offline rules",
+        "reply": "I can explain a change (\"Why did fuel drop?\"), list lines (\"Show the largest capital lines in FY25\"), check vendor dependence, check timing, explain the forecast, or set a scenario (\"Assume 3% growth and defer 20% of capital\")."
+      },
+      {
+        "check": "Routes to forecast_method",
+        "question": "Walk me through how next year's numbers are built",
+        "passed": false,
+        "expected": {
+          "intent": "forecast_method"
+        },
+        "got": {
+          "intent": "clarify"
+        },
+        "router": "offline rules",
+        "reply": "I can explain a change (\"Why did fuel drop?\"), list lines (\"Show the largest capital lines in FY25\"), check vendor dependence, check timing, explain the forecast, or set a scenario (\"Assume 3% growth and defer 20% of capital\")."
+      }
+    ]
+  },
+  "figures": {
+    "passed": 11,
+    "total": 11,
+    "checks": [
+      {
+        "check": "Headline FY2024 and FY2025 totals equal the sum of order lines",
+        "passed": true,
+        "detail": "order lines: $126.5M → $116.2M"
+      },
+      {
+        "check": "Year-over-year change is −8.1%",
+        "passed": true,
+        "detail": "−$10.2M"
+      },
+      {
+        "check": "Category changes add up to the total change",
+        "passed": true,
+        "detail": "capital, services, supplies, IT, energy"
+      },
+      {
+        "check": "Fuel change combines all fuel labels (−$5.0M)",
+        "passed": true,
+        "detail": "combined fuel change −$5.0M"
+      },
+      {
+        "check": "Single-vendor reliance: 21 of 28 categories over $250K",
+        "passed": true,
+        "detail": "recomputed 21 of 28"
+      },
+      {
+        "check": "Scenario preview matches the plan formula",
+        "passed": true,
+        "detail": "FY2027 preview $110.6M"
+      },
+      {
+        "check": "A scenario preview is not saved",
+        "passed": true,
+        "detail": "saved versions 1 → 1"
+      },
+      {
+        "check": "Explicit confirmation saves a new version",
+        "passed": true,
+        "detail": "Saved as v2: FY2027 controllable $110.6M."
+      },
+      {
+        "check": "A 10% cut is 10% of the saved plan",
+        "passed": true,
+        "detail": "10% of $110.6M = $11.1M"
+      },
+      {
+        "check": "Capital timing check matches first-half orders",
+        "passed": true,
+        "detail": "Jul–Dec capital -40.2%"
+      },
+      {
+        "check": "Public Utilities: +82.6% as recorded, −3.8% with unassigned lines matched",
+        "passed": true,
+        "detail": "+82.6% → -3.8%"
+      }
+    ]
+  }
+}

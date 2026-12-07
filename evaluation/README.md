@@ -1,8 +1,32 @@
 # Evaluation
 
-These checks cover the **Item planner** tab (the conversational assistant). The Budget and Order history tabs have no automated tests yet.
+Two sets of checks: the **Budget tab** (the department budget and its chat) and the **Item planner** tab. The Order history tab has no automated tests.
 
-## End-to-end checks
+## Budget tab
+
+```sh
+PYTHONPATH=application python3 -B evaluation/budget_evaluation.py --mode offline
+PYTHONPATH=application python3 -B evaluation/budget_evaluation.py --mode live
+```
+
+**Routing (20 questions, Fleet Op & Energy).** Each question goes through the same entry point as the chat panel. A check passes when the router picks the expected tool, extracts the stated numbers (growth, deferral or cut percentages, fiscal year), and the reply contains the expected figure. Fifteen questions use the wording of the suggested prompts; the last five are paraphrases that avoid the offline rules' keywords.
+
+**Figures (11 checks).** Key numbers are recomputed directly from the department's order lines and compared with what the tab reports: the FY2024 and FY2025 totals (−8.1%), category changes summing to the total, the combined fuel change across four labels (−$5.0M), single-vendor reliance (21 of 28 categories over $250K), the scenario preview against the plan formula ($110.6M for fuel +8% and 20% of capital deferred), no save without confirmation, the 10% cut amount, first-half capital timing (−40.2%), and Public Utilities with and without unassigned lines matched (+82.6% → −3.8%). Figure checks always use the offline rules, because they test calculations rather than interpretation.
+
+| Run (December 7, 2026) | Routing | Figures |
+|---|---:|---:|
+| Offline rules | 17 / 20 | 11 / 11 |
+| GPT (`gpt-5.4-mini` through MIT Parley) | 19 / 20 | 11 / 11 |
+
+Results: [offline](budget_offline_results.json), [live](budget_live_results.json).
+
+**Failure modes.**
+- *Offline rules miss paraphrases.* "How come we spent less on vehicles…", "Where would a 5% reduction come from?" and "Walk me through how next year's numbers are built" all return the help message instead of an answer. The failure is safe (no wrong number) but unhelpful; the model handles all three.
+- *The model is inconsistent on a vague question.* "What drove the change?" failed in both live runs, differently: once it answered for energy only instead of the whole department, once it asked for clarification. The suggested-prompt button sends the same text, so the button should pass the intent directly, as the "What changed" rows already do.
+- *The model's reading of a scenario can vary between calls.* In an earlier live run, "Plan for fuel +8% and defer 20% of capital" previewed $111.3M instead of $110.6M. The preview is shown before anything is saved, so the manager sees the assumptions before approving; this is why every change is a preview first.
+- By design, the model returns only a structured request (tool name and stated values); every figure in a reply is computed by Python from the order lines.
+
+## Item planner: end-to-end checks
 
 Run these commands from the repository root.
 
